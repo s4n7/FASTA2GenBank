@@ -457,18 +457,27 @@ with st.container(border=True):
             else:
                 st.info("No RefSeq matches found. Try a gene symbol, organism, or exact accession.")
 
+
 # --------------------------------------------------------------------------- #
 # 2 & 3. Sequences and features
 # --------------------------------------------------------------------------- #
 with st.form("annotation_form"):
-    st.markdown('<div class="step-heading"><span class="step-badge">2</span>Sequence input</div><div class="section-note">Upload a FASTA file or paste nucleotide sequence data.</div>', unsafe_allow_html=True)
+    st.markdown(
+        '<div class="step-heading"><span class="step-badge">2</span>'
+        'Sequence input</div>'
+        '<div class="section-note">Upload a FASTA file or paste nucleotide sequence data.</div>',
+        unsafe_allow_html=True,
+    )
+
     upload_col, paste_col = st.columns(2)
+
     with upload_col:
         uploaded_file = st.file_uploader(
             "Upload FASTA file (max 10 MB)",
             type=["fa", "fasta", "fna", "ffn", "fas", "txt"],
             key=f"sequence_upload_input_{st.session_state['upload_widget_version']}",
         )
+
     with paste_col:
         query_text = st.text_area(
             "Or paste FASTA / raw DNA",
@@ -477,15 +486,35 @@ with st.form("annotation_form"):
             key=f"sequence_text_input_{st.session_state['sequence_widget_version']}",
         )
 
-    st.markdown('<div class="step-heading"><span class="step-badge">3</span>Features to export</div><div class="section-note">Select the feature types to transfer from the reference record.</div>', unsafe_allow_html=True)
+    # Clear DNA button directly below sequence inputs
+    clear_col, _ = st.columns([1, 4])
+    with clear_col:
+        clear_seq = st.form_submit_button(
+            "🗑️ Clear DNA",
+            width="stretch",
+        )
+
+    st.markdown(
+        '<div class="step-heading"><span class="step-badge">3</span>'
+        'Features to export</div>'
+        '<div class="section-note">Select the feature types to transfer from the reference record.</div>',
+        unsafe_allow_html=True,
+    )
+
     primary_feature_types = ["UTR", "CDS", "exon", "intron", "gene", "variation"]
     default_on = {"UTR", "CDS", "exon", "intron", "gene"}
+
     feature_cols = st.columns(len(primary_feature_types))
     selected_features: List[str] = []
+
     for idx, fkey in enumerate(primary_feature_types):
         with feature_cols[idx]:
             label = "Variations" if fkey == "variation" else fkey
-            if st.toggle(label, value=(fkey in default_on), key=f"feature_transfer_{fkey}"):
+            if st.toggle(
+                label,
+                value=(fkey in default_on),
+                key=f"feature_transfer_{fkey}",
+            ):
                 selected_features.append(fkey)
 
     other_feature_types = [
@@ -495,12 +524,17 @@ with st.form("annotation_form"):
 
     with st.expander("Output & advanced options", expanded=False):
         opt1, opt2 = st.columns(2)
+
         with opt1:
             output_format = st.selectbox(
                 "Output format",
                 options=["table2asn feature table", "GenBank flat file"],
             )
-            auto_transfer_choice = st.toggle("Transfer reference annotations", value=True)
+            auto_transfer_choice = st.toggle(
+                "Transfer reference annotations",
+                value=True,
+            )
+
         with opt2:
             molecule_type_choice = st.selectbox(
                 "Molecule type",
@@ -510,21 +544,26 @@ with st.form("annotation_form"):
                 "Submission-clean qualifiers (omit reference protein_id / inference / exon synonyms)",
                 value=True,
             )
+
         extra_features = st.multiselect(
             "Additional INSDC feature types",
             options=other_feature_types,
             default=[],
         )
+
         selected_features.extend(extra_features)
+
         if not auto_transfer_choice:
             selected_features = []
 
-    action_col1, action_col2 = st.columns([4, 1])
-    with action_col1:
-        submitted = st.form_submit_button("Generate annotation", type="primary", width="stretch")
-    with action_col2:
-        clear_seq = st.form_submit_button("Clear DNA", width="stretch")
+    # Main action button
+    submitted = st.form_submit_button(
+        "Generate annotation",
+        type="primary",
+        width="stretch",
+    )
 
+# Clear DNA handling (keep outside the form)
 if clear_seq:
     st.session_state["sequence_widget_version"] += 1
     st.session_state["upload_widget_version"] += 1
