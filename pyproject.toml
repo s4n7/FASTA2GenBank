@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fasta2genbank"
+version = "1.4.4"
+description = "Streamlit app for NCBI-compatible GenBank feature tables from DNA sequences."
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [{ name = "FASTA2GenBank" }]
+license = { text = "MIT" }
+dependencies = [
+    "streamlit>=1.49.0",
+    "pandas>=2.0.0",
+    "biopython>=1.81",
+    "requests>=2.28.0",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7.0"]
+
+[tool.setuptools.packages.find]
+include = ["fasta2genbank*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
